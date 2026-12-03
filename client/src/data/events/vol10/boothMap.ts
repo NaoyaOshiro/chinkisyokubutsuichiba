@@ -87,6 +87,7 @@ const ISLANDS_12_23: Omit<GridBooth, "handle">[] = [
  */
 const LABELS: Record<string, string> = {
   oshiro_factory: "おーしろ製作所",
+  taiyo_pharmacyandplants: "Taiyo Pharmacy and Plants",
   "river.labo": "River.Labo",
 };
 
