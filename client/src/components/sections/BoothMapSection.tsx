@@ -16,6 +16,7 @@ import { trackSelectExhibitor } from "@/lib/analytics";
 import SectionHeading from "@/components/SectionHeading";
 import ExhibitorDialog from "@/components/ExhibitorDialog";
 import BoothMapDecor from "@/components/sections/BoothMapDecor";
+import BoothMapGrid from "@/components/sections/BoothMapGrid";
 
 const INK = "oklch(0.18 0.05 145)";
 const MUTED = "oklch(0.50 0.05 145)";
@@ -348,15 +349,23 @@ export default function BoothMapSection() {
       className="py-24 px-4"
       style={{ backgroundColor: "oklch(0.18 0.05 145)" }}
     >
-      <div className="max-w-4xl mx-auto">
-        <SectionHeading overline="Booth Map" title="ブースマップ" tone="dark">
-          区画をタップすると出店業者の詳細をご覧いただけます。
-          <br />
-          ※配置は変更になる場合があります。
-        </SectionHeading>
+      {/* 座標で置く方式は図が密なので、他のセクションより横を広く取る。
+          見出しだけは max-w-4xl に収めて、他のセクションと左端を揃える。 */}
+      <div className={`mx-auto ${map.kind === "grid" ? "max-w-6xl" : "max-w-4xl"}`}>
+        <div className="mx-auto max-w-4xl">
+          <SectionHeading overline="Booth Map" title="ブースマップ" tone="dark">
+            区画をタップすると出店業者の詳細をご覧いただけます。
+            <br />
+            ※配置は変更になる場合があります。
+          </SectionHeading>
+        </div>
 
-        {/* 日程は並べて出す。スクロールすると2日目が現れる。 */}
-        <div className="space-y-14">
+        {map.kind === "grid" ? (
+          /* 座標で置く方式（vol10〜）。図が大きいので日程はタブで切り替える。 */
+          <BoothMapGrid map={map} onOpen={handleOpen} />
+        ) : (
+          /* 流し込む方式（vol9）。日程は並べて出し、スクロールすると2日目が現れる。 */
+          <div className="space-y-14">
           {map.dayLayouts.map((d) => {
             const day = event.days.find((x) => x.id === d.id);
             return (
@@ -377,7 +386,8 @@ export default function BoothMapSection() {
               </div>
             );
           })}
-        </div>
+          </div>
+        )}
       </div>
 
       <ExhibitorDialog exhibitor={selected} open={open} onOpenChange={setOpen} />

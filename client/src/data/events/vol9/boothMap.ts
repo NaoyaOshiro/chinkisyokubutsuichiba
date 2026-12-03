@@ -140,6 +140,7 @@ const rightFacilities: Facility[] = [
 ];
 
 export const boothMap: BoothMapData = {
+  kind: "flow",
   venueLabel: "さわふじ広場",
   monumentLabel: "モニュメント",
   dayLayouts: [day1, day2],

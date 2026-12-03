@@ -3,11 +3,11 @@
  * 公開URL: /chinkisyokubutsuichiba/vol10/
  *
  * 【まだ入っていないもの】
- * - boothMap : ブースマップが出来たら ./boothMap.ts を作って import する
  * - logo     : イベントロゴ（images/vol10/ 配下）。null の間はナビ・フッターに文字だけ出る
  * - photo    : 会場写真。null の間はイベント情報の写真カードが出ない
  */
 import type { EventData } from "@/data/events/types";
+import { boothMap } from "./boothMap";
 import { exhibitors } from "./exhibitors";
 
 export const vol10: EventData = {
@@ -88,7 +88,7 @@ export const vol10: EventData = {
     },
   ],
   exhibitors,
-  boothMap: null,
+  boothMap,
   description:
     "メイクマン ニューマン × たにくんちゅ。2026年12月5日（土）・6日（日）10:00〜16:00、メイクマン ニューマン店 農業資材館にて開催。入場無料。",
 };

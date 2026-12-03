@@ -118,6 +118,8 @@ export interface Facility {
 }
 
 export interface BoothMapData {
+  /** 区画を上から順に流し込む方式（vol9） */
+  kind: "flow";
   /** 図の一番上に出す帯（会場名） */
   venueLabel: string;
   /** テント列の下に出す目印。不要なら null */
@@ -125,6 +127,77 @@ export interface BoothMapData {
   dayLayouts: DayLayout[];
   leftFacilities: Facility[];
   rightFacilities: Facility[];
+}
+
+/* ------------------------------------------------------------------ *
+ * グリッド型のブース配置図（vol10〜）
+ *
+ * vol9 の BoothMapData は「上から順に流し込む」方式で、会場を実際の形で
+ * 描けない。vol10 は資材館・通路・島が平面図として決まっているため、
+ * 会場を列×行のマス目に見立てて、区画を座標で置く方式を用意する。
+ * ------------------------------------------------------------------ */
+
+/**
+ * 区画の位置。CSS の grid-area と同じ「線番号」で [上, 左, 下, 右]。
+ * 例: [4, 6, 5, 7] は 4本目〜5本目の行線、6本目〜7本目の列線で囲まれたマス。
+ */
+export type GridArea = [number, number, number, number];
+
+/** ブース1区画。 */
+export interface GridBooth {
+  /** 配置図に振られた番号 */
+  no: number;
+  /** Instagramハンドル（@なし）。exhibitors.ts の instagram と一致させる */
+  handle: string;
+  /** 地図に出す短い屋号。省略すると exhibitors.ts の name をそのまま出す */
+  label?: string;
+  area: GridArea;
+  /**
+   * 同じ島（テントのまとまり）の通し番号。
+   * 隣り合う同じ島の区画どうしは枠線を共有してくっついて描かれる。
+   */
+  island: number;
+}
+
+/** 建物・駐車スペースなど、ブース以外の区画。日程共通。 */
+export interface GridFacility {
+  label: string;
+  area: GridArea;
+  /** building=塗りつぶしの建物 / parking=駐車帯 / plain=薄い囲み */
+  tone: "building" | "parking" | "plain";
+  /** 狭い区画は縦書きにする */
+  vertical?: boolean;
+}
+
+/** 入口など、枠を持たない目印。日程共通。 */
+export interface GridMarker {
+  label: string;
+  area: GridArea;
+  /** 添える矢印の向き。null なら文字だけ */
+  arrow: "up" | "down" | "left" | "right" | null;
+}
+
+/** 1日ぶんの区画配置。 */
+export interface GridDayLayout {
+  /** EventDay.id と対応 */
+  id: number;
+  booths: GridBooth[];
+}
+
+export interface GridBoothMapData {
+  /** 座標で置く方式（vol10〜） */
+  kind: "grid";
+  /** 図の下に小さく添える会場名（英字） */
+  venueLabel: string;
+  /** CSS grid-template-columns の値 */
+  columns: string;
+  /** CSS grid-template-rows の値 */
+  rows: string;
+  /** 図が潰れない最小幅（Tailwind の任意値。例: "52rem"） */
+  minWidth: string;
+  facilities: GridFacility[];
+  markers: GridMarker[];
+  dayLayouts: GridDayLayout[];
 }
 
 export interface EventData {
@@ -164,7 +237,7 @@ export interface EventData {
   photo: { file: string; alt: string; caption: string } | null;
   faqs: Faq[];
   exhibitors: Exhibitor[];
-  boothMap: BoothMapData | null;
+  boothMap: BoothMapData | GridBoothMapData | null;
   /** 一覧ページのカードと meta description に使う1〜2文 */
   description: string;
 }
